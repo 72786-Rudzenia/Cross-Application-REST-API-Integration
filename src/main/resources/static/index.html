@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Marketplace (72786)</title>
+  <style>
+    body { font-family: sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; background: #eef; }
+    .warn { background: #fee; color: #900; padding: 10px; border-radius: 6px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, button { padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Marketplace — Student 72786</h1>
+
+  <h2>Our products (local DB)</h2>
+  <form id="createForm">
+    <input name="name" placeholder="Name" required />
+    <input name="description" placeholder="Description" />
+    <input name="price" type="number" step="0.01" placeholder="Price" required />
+    <input name="category" placeholder="Category" />
+    <button type="submit">Add</button>
+  </form>
+  <div id="localList" class="grid"></div>
+
+  <hr />
+
+  <h2>External supplier products (Partner 73500 API)</h2>
+  <div id="externalStatus"></div>
+  <div id="externalList" class="grid"></div>
+
+  <script>
+    async function loadLocal() {
+      const res = await fetch('/api/products');
+      const items = await res.json();
+      const el = document.getElementById('localList');
+      el.innerHTML = items.map(p => `
+        <div class="card">
+          <span class="badge">Local DB</span>
+          <h3>${p.name}</h3>
+          <p>${p.description || ''}</p>
+          <strong>$${p.price}</strong> · <span>${p.category || ''}</span><br/><br/>
+          <button onclick="delProduct(${p.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function delProduct(id) {
+      await fetch('/api/products/' + id, { method: 'DELETE' });
+      loadLocal();
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.price = Number(body.price);
+      await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      loadLocal();
+    });
+
+    async function loadExternal() {
+      const statusEl = document.getElementById('externalStatus');
+      const listEl = document.getElementById('externalList');
+      try {
+        const res = await fetch('/api/external/products');
+        const data = await res.json();
+        if (!data.available) {
+          statusEl.innerHTML = `<div class="warn">${data.message}</div>`;
+          listEl.innerHTML = '';
+          return;
+        }
+        statusEl.innerHTML = `<p>${data.message}</p>`;
+        listEl.innerHTML = (data.items || []).map(p => `
+          <div class="card">
+            <span class="badge">External API</span>
+            <h3>${p.name}</h3>
+            <p>${p.description || ''}</p>
+            <strong>$${p.price}</strong> · <span>${p.category || ''}</span>
+          </div>
+        `).join('');
+      } catch {
+        statusEl.innerHTML = `<div class="warn">Failed to load external products.</div>`;
+      }
+    }
+
+    loadLocal();
+    loadExternal();
+  </script>
+</body>
+</html>
