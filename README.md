@@ -20,8 +20,8 @@ To handle Render free-tier spin-downs and H2 in-memory resets, the application u
 
 ## Cross-Integration
 
-- **Partner API consumed by this app (backend):** `[https://marketplace-main-73500.onrender.com/api/products](https://marketplace-main-73500.onrender.com/api/products)`
-- **Our API consumed by partner:** `[https://cross-application-rest-api-integration.onrender.com/api/products](https://cross-application-rest-api-integration.onrender.com/api/products)`
+- **Partner API consumed by this app (backend):** https://marketplace-main-73500.onrender.com/api/products
+- **Our API consumed by partner:** https://cross-application-rest-api-integration.onrender.com/api/products
 - Both applications communicate exclusively via REST APIs with no direct database access.
 - If the partner API is temporarily unavailable, fallback handling keeps all local CRUD operations working.
 
